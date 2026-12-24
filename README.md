@@ -1,5 +1,7 @@
 # Trineo Rush
 
+![Icono de Trineo Rush](docs/img/icono.png)
+
 Juego navideño de trineos en 3D para Android que funciona sin conexión, con un
 backend en Rust que valida los tiempos y reparte los puntos.
 
@@ -166,6 +168,8 @@ Para regenerar los modelos, desde la raíz:
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python assets-src/blender/build_all.py
 ```
 
+El icono de Android e iOS se regenera igual, con `assets-src/blender/icon.py`.
+
 ## Problemas frecuentes
 
 | Síntoma | Solución |
@@ -179,4 +183,5 @@ Para regenerar los modelos, desde la raíz:
 | Una vuelta sigue pendiente después de sincronizar | El servidor o la base no respondieron. No se pierde: pulsa **Sincronizar** otra vez |
 | Una vuelta aparece rechazada | El motivo sale debajo. No se reenvía |
 | `adb` no se reconoce | Usa la ruta completa: `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices` |
+| `adb` dice `unauthorized` en el emulador | Otro programa, como ASUS GlideX, usa su propio adb. En la misma ventana ejecuta `$env:ANDROID_ADB_SERVER_PORT = 5038` y repite el comando |
 | El juego va lento en el emulador | Activa la aceleración por hardware en su configuración, o usa un celular |

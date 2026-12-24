@@ -108,6 +108,9 @@ CLEAR. 0 critical risks in the code scan. Read any [HIGH] and [MEDIUM] lines abo
 código de salida: 0
 ```
 
+El análisis se repitió el mismo día tras cambiar el icono y el nombre interno de
+iOS (`CFBundleName`): dio la misma salida, con 0 críticos.
+
 ## App Store
 
 ### Corregido
@@ -116,6 +119,7 @@ código de salida: 0
 |---|---|
 | **Crítico** · `FLUTTER-PRIVACY-MANIFEST-MISSING` | Se creó `ios/Runner/PrivacyInfo.xcprivacy` y se añadió a los recursos del proyecto de Xcode. Declara el uso de `UserDefaults`, donde se guarda la URL del servidor. Los tres plugins con código de iOS (`sqflite`, `shared_preferences` y `webview_flutter`) ya traen el suyo |
 | Alto · `APPLE-PRIVACY-NUTRITION-LABELS` | El mismo archivo declara los datos de juego que se envían: sin vincular a una persona y sin seguimiento. Falta rellenar lo mismo en App Store Connect |
+| Revisión manual | El icono de Flutter se cambió por uno propio, en todos los tamaños y sin canal alfa. El nombre visible es «Trineo Rush» |
 
 ### Pendiente
 
@@ -125,14 +129,17 @@ código de salida: 0
 | Alto · `APPLE-EXPORT-COMPLIANCE-MISSING` | Declarar `ITSAppUsesNonExemptEncryption`. La app solo usa HTTPS estándar, así que lo esperable es `false`, pero es una declaración legal de quien publica |
 | Medio · `APPLE-2.3-AGE-RATING-2026` | Responder el cuestionario de edad |
 | Revisión manual | Compilar y probar en iOS; el proyecto de Xcode se editó sin poder abrirlo |
-| Revisión manual | Cambiar el icono y la pantalla de inicio, que son los de Flutter |
 | Revisión manual | Cuenta de desarrollador, firma, capturas y un backend público con HTTPS para quien revise la app |
 
 ## Google Play
 
 ### Corregido
 
-La herramienta no encontró críticos de Android, así que no hubo cambios.
+La herramienta no encontró críticos de Android.
+
+| Hallazgo | Cambio |
+|---|---|
+| Revisión manual | El icono de Flutter se cambió por uno propio y adaptable, con versión monocroma. El nombre visible es «Trineo Rush» |
 
 ### Pendiente
 
@@ -142,7 +149,6 @@ La herramienta no encontró críticos de Android, así que no hubo cambios.
 | Medio · `GOOGLE-12-TESTER-RULE` | Una cuenta personal nueva necesita 12 probadores durante 14 días seguidos |
 | Revisión manual | **Firmar con una clave propia.** El release usa la clave de depuración y Play no la acepta |
 | Revisión manual | Subir un App Bundle: `flutter build appbundle --release` |
-| Revisión manual | Cambiar el icono, que es el de Flutter |
 | Revisión manual | Rellenar «Seguridad de los datos» y el público objetivo. Si incluye niños, se aplica la política de Familias |
 | Revisión manual | Un backend público con HTTPS: el release no acepta otro |
 

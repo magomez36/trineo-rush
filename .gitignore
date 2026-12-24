@@ -1,0 +1,6 @@
+.claude/skills/
+.env
+target/
+build/
+.dart_tool/
+*.blend1

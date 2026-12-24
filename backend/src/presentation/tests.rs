@@ -87,8 +87,12 @@ async fn una_base_caida_no_se_confunde_con_un_rechazo() {
     repository.offline.store(true, Ordering::Relaxed);
     let app = router(Arc::new(RaceService::new(repository)));
 
-    let (_, response) = post(&app, "/sync/batch", &json!({ "laps": [lap(50_000)] })).await;
-    assert_eq!(response["results"][0]["status"], "error");
+    let (_, response) =
+        post(&app, "/sync/batch", &json!({ "laps": [lap(50_000), lap(60_000)] })).await;
+    for result in response["results"].as_array().unwrap() {
+        assert_eq!(result["status"], "error");
+        assert!(result["id"].is_string());
+    }
     let (status, _) = post(&app, "/laps", &lap(50_000)).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
 }

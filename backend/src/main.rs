@@ -10,8 +10,9 @@ mod presentation;
 mod architecture_test;
 
 use std::sync::Arc;
+use std::time::Duration;
 
-use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 use tracing_subscriber::EnvFilter;
 
 use business::RaceService;
@@ -26,7 +27,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let database_url = std::env::var("DATABASE_URL").map_err(|_| "falta DATABASE_URL")?;
     let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".into());
 
-    let pool = PgPool::connect(&database_url).await?;
+    // Menos que los 10 s que espera la app: si la base cae, debe recibir un
+    // 'error' por vuelta y no quedarse sin respuesta.
+    let pool =
+        PgPoolOptions::new().acquire_timeout(Duration::from_secs(3)).connect(&database_url).await?;
     sqlx::migrate!().run(&pool).await?;
 
     let service = Arc::new(RaceService::new(PgRaceRepository::new(pool)));

@@ -50,18 +50,36 @@ async fn post_batch<R: RaceRepository>(
         });
     }
 
-    let mut results = Vec::with_capacity(request.laps.len());
+    let mut results: Vec<BatchResult> = Vec::with_capacity(request.laps.len());
+    let mut unavailable = false;
     for raw in request.laps {
-        results.push(sync_one(&service, raw).await);
+        // Con la base caída, cada intento agotaría su espera. Tras el primer
+        // fallo, el resto se devuelve como 'error' y la app lo reintentará.
+        let result = if unavailable {
+            BatchResult {
+                id: lap_id(&raw),
+                status: BatchStatus::Error,
+                code: Some("unavailable"),
+                message: None,
+            }
+        } else {
+            sync_one(&service, raw).await
+        };
+        unavailable = result.status == BatchStatus::Error;
+        results.push(result);
     }
     Ok(Json(BatchResponse { results }))
+}
+
+fn lap_id(raw: &serde_json::Value) -> Option<String> {
+    raw.get("id").and_then(|id| id.as_str()).map(str::to_owned)
 }
 
 async fn sync_one<R: RaceRepository>(
     service: &RaceService<R>,
     raw: serde_json::Value,
 ) -> BatchResult {
-    let id = raw.get("id").and_then(|id| id.as_str()).map(str::to_owned);
+    let id = lap_id(&raw);
     let request: LapRequest = match serde_json::from_value(raw) {
         Ok(request) => request,
         Err(error) => {

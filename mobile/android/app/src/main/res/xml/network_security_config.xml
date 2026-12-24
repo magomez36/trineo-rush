@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release: HTTP solo hacia el propio teléfono, para el WebView del juego.
+     El cliente HTTP de Dart no consulta este archivo; para el backend, HTTPS se
+     exige en lib/data/settings.dart. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

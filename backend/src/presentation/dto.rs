@@ -60,7 +60,7 @@ pub struct BatchResponse {
     pub results: Vec<BatchResult>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum BatchStatus {
     Synced,

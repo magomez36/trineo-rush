@@ -21,7 +21,7 @@ comparan los mejores tiempos de los seis pilotos.
 
 ![Los seis pilotos, de frente y de espaldas](docs/img/pilotos.jpg)
 
-Más información: [arquitectura](arquitectura.md) · [guion de la demo](docs/guion-demo.md) · [plan](docs/plan.md)
+Más información: [arquitectura](arquitectura.md) · [guion de la demo](docs/guion-demo.md) · [validación para tiendas](docs/validacion-tiendas.md) · [plan](docs/plan.md)
 
 ## Requisitos
 
@@ -158,7 +158,7 @@ Hay ejemplos listos para copiar en el [guion de la demo](docs/guion-demo.md).
 | `mobile/` | App Flutter para Android (e iOS sin probar) |
 | `game/` | Código del juego en Three.js; `npm run build` lo deja en `mobile/assets/game` |
 | `assets-src/` | Archivo de Blender y scripts que generan los `.glb` |
-| `docs/` | Plan, guion de la demo e imágenes |
+| `docs/` | Plan, guion de la demo, validación para tiendas e imágenes |
 
 Para regenerar los modelos, desde la raíz:
 

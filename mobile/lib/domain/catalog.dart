@@ -9,10 +9,13 @@ class Pilot {
 }
 
 class Track {
-  const Track(this.id, this.name);
+  const Track(this.id, this.name, {this.playable = false});
 
   final String id;
   final String name;
+
+  /// Si ya existen su modelo y sus datos en assets/game/.
+  final bool playable;
 }
 
 const pilots = [
@@ -25,7 +28,7 @@ const pilots = [
 ];
 
 const tracks = [
-  Track('aldea-nevada', 'Aldea Nevada'),
+  Track('aldea-nevada', 'Aldea Nevada', playable: true),
   Track('bosque-abetos', 'Bosque de Abetos'),
   Track('lago-helado', 'Lago Helado'),
   Track('fabrica-juguetes', 'Fábrica de Juguetes'),

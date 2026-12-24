@@ -4,3 +4,5 @@ target/
 build/
 .dart_tool/
 *.blend1
+node_modules/
+__pycache__/

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Solo recursos propios: si algo intentara cargar de un CDN, fallaría aquí. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:">
+<title>Trineo Rush</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud" hidden>
+  <div id="time">0:00.000</div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="speed"><b>0</b> km/h</div>
+  <div id="warning" hidden>¡Vas al revés!</div>
+</div>
+<button id="exit" type="button" aria-label="Salir">✕</button>
+<div id="controls" hidden>
+  <div id="stick" aria-label="Dirección"><div id="knob"></div></div>
+  <button id="brake" type="button">Frenar</button>
+  <button id="gas" type="button">Acelerar</button>
+</div>
+<div id="count" hidden></div>
+<div id="panel">
+  <h1 id="title">Cargando…</h1>
+  <p id="detail"></p>
+  <div id="actions"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

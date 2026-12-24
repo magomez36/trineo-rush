@@ -178,6 +178,31 @@ void main() {
     expect(await statuses(), {'a': SyncStatus.synced});
   });
 
+  test(
+    'lote de 3 con la base caída: vuelven a pendientes y se reintentan',
+    () async {
+      for (final id in ['a', 'b', 'c']) {
+        await store.insertLap(lap(id));
+      }
+      server.databaseDown = true;
+      final failed = await sync();
+      expect((failed.synced, failed.rejected, failed.stillPending), (0, 0, 3));
+      expect(await statuses(), {
+        for (final id in ['a', 'b', 'c']) id: SyncStatus.pending,
+      });
+
+      server.databaseDown = false;
+      final retried = await sync();
+      expect((retried.synced, retried.stillPending), (3, 0));
+      // El mismo lote dos veces, con los mismos UUID y en el mismo orden.
+      expect(server.batches, [
+        ['a', 'b', 'c'],
+        ['a', 'b', 'c'],
+      ]);
+      expect(server.laps.length, 3);
+    },
+  );
+
   test('los lotes no superan el máximo del servidor', () async {
     for (var i = 0; i < 201; i++) {
       await store.insertLap(lap('v$i'));

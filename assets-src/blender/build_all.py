@@ -15,13 +15,18 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import common
+import props
 import sled
+import pilots
 import track
+import themes
 
 # Con Blender abierto, los módulos quedan en memoria entre ejecuciones.
-for module in (common, sled, track):
+for module in (common, props, sled, pilots, track, themes):
     importlib.reload(module)
 
 sled.build_sled()
-for track_id, points in track.TRACK_POINTS.items():
-    track.build_track(track_id, points)
+for pilot_id in pilots.PILOTS:
+    pilots.build_pilot(pilot_id)
+for track_id, theme in themes.THEMES.items():
+    track.build_track(track_id, theme)

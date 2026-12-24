@@ -63,9 +63,10 @@ async function main() {
   const scene = new RaceScene($('scene'));
   const response = await fetch(`tracks/${trackId}.json`);
   if (!response.ok) throw new Error(`circuito ${trackId} no disponible`);
-  const track = new Track(await response.json());
+  const data = await response.json();
+  const track = new Track(data);
   const color = params.get('color');
-  await scene.load(trackId, 'trineo-base', /^[0-9a-f]{6}$/i.test(color ?? '') ? `#${color}` : null);
+  await scene.load(trackId, data.look, params.get('pilot') ?? 'nilo', /^[0-9a-f]{6}$/i.test(color ?? '') ? `#${color}` : null);
 
   const controls = new Controls(document);
   const restart = () => startLap(track, scene);

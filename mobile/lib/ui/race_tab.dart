@@ -39,7 +39,6 @@ class RaceTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final playable = controller.track.playable;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -62,15 +61,13 @@ class RaceTab extends StatelessWidget {
         TrackPicker(controller: controller),
         const SizedBox(height: 24),
         FilledButton.icon(
-          onPressed: playable ? () => _race(context) : null,
+          onPressed: () => _race(context),
           icon: const Icon(Icons.flag),
           label: const Text('Iniciar / Registrar vuelta'),
         ),
         const SizedBox(height: 8),
-        Text(
-          playable
-              ? 'La vuelta se guarda sola al cruzar la meta.'
-              : 'Este circuito todavía no está disponible.',
+        const Text(
+          'La vuelta se guarda sola al cruzar la meta.',
           textAlign: TextAlign.center,
         ),
         if (kDebugMode) ...[

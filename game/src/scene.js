@@ -1,13 +1,63 @@
 import {
-  BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, Mesh,
+  AdditiveBlending, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, DoubleSide, Fog, HemisphereLight, Mesh,
   MeshBasicMaterial, PerspectiveCamera, Points, PointsMaterial, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-const SKY = 0x8fb0d6;
-const TEAM_MATERIAL = 'MAT_Equipo'; // definido en assets-src/blender/sled.py
+const TEAM_MATERIAL = 'MAT_Equipo'; // prefijo definido en assets-src/blender/sled.py
 const FLAKES = 500;
 const BOX = 40; // la nieve cae en un cubo que acompaña a la cámara
+
+/** Cortinas de luz y estrellas que acompañan a la cámara, sin niebla. */
+function createAurora() {
+  const steps = 48;
+  const position = [];
+  const color = [];
+  const index = [];
+  const low = new Color(0x35ffb4);
+  const high = new Color(0x7a4dff);
+  for (let c = 0; c < 4; c++) {
+    const base = position.length / 3;
+    for (let i = 0; i <= steps; i++) {
+      const a = c * 1.6 + (i / steps) * 2.1;
+      const r = 400 + 45 * Math.sin(i * 0.42 + c * 2);
+      const y = 70 + c * 14 + 16 * Math.sin(i * 0.3 + c);
+      // Se desvanece en los extremos y hacia arriba.
+      const glow = Math.sin((Math.PI * i) / steps) * (0.75 + 0.25 * Math.sin(i * 1.7 + c));
+      for (const [h, tint, k] of [[0, low, 0], [22, low, 0.62], [75, high, 0.34], [150, high, 0]]) {
+        position.push(Math.sin(a) * r, y + h, Math.cos(a) * r);
+        color.push(tint.r * k * glow, tint.g * k * glow, tint.b * k * glow);
+      }
+      if (i === steps) continue;
+      for (let k = 0; k < 3; k++) {
+        const p = base + i * 4 + k;
+        index.push(p, p + 4, p + 1, p + 1, p + 4, p + 5);
+      }
+    }
+  }
+  const sky = { fog: false, transparent: true, depthWrite: false };
+  const curtains = new Mesh(
+    new BufferGeometry()
+      .setAttribute('position', new BufferAttribute(new Float32Array(position), 3))
+      .setAttribute('color', new BufferAttribute(new Float32Array(color), 3))
+      .setIndex(index),
+    new MeshBasicMaterial({ ...sky, vertexColors: true, blending: AdditiveBlending, side: DoubleSide }),
+  );
+  const dots = new Float32Array(350 * 3);
+  for (let i = 0; i < dots.length; i += 3) {
+    const a = Math.random() * Math.PI * 2;
+    const h = 0.12 + Math.random() * 0.85;
+    const flat = Math.sqrt(1 - h * h);
+    dots.set([Math.sin(a) * flat * 520, h * 520, Math.cos(a) * flat * 520], i);
+  }
+  const stars = new Points(
+    new BufferGeometry().setAttribute('position', new BufferAttribute(dots, 3)),
+    new PointsMaterial({ ...sky, color: 0xdfe8ff, size: 2.4, sizeAttenuation: false }),
+  );
+  curtains.frustumCulled = stars.frustumCulled = false;
+  curtains.add(stars);
+  return curtains;
+}
 
 /** Todo lo visible. Lee el estado de la física, nunca lo modifica. */
 export class RaceScene {
@@ -16,13 +66,7 @@ export class RaceScene {
     // Más píxeles casi no se notan en low-poly y cuestan batería.
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     this.scene = new Scene();
-    this.scene.background = new Color(SKY);
-    this.scene.fog = new Fog(SKY, 90, 420);
     this.camera = new PerspectiveCamera(62, 1, 0.5, 600);
-    this.scene.add(new HemisphereLight(0xdbe9ff, 0x8a93ad, 1.7));
-    const sun = new DirectionalLight(0xffe0b8, 2.2);
-    sun.position.set(-60, 70, 40);
-    this.scene.add(sun);
     this.look = new Vector3();
     this.cameraReady = false;
 
@@ -35,12 +79,12 @@ export class RaceScene {
     this.scene.add(this.snow);
   }
 
-  async load(trackId, sledId, teamColor) {
+  async load(trackId, look, pilotId, teamColor) {
+    this.#light(look);
     const loader = new GLTFLoader();
-    const [world, sled] = await Promise.all([
-      loader.loadAsync(`models/${trackId}.glb`),
-      loader.loadAsync(`models/${sledId}.glb`),
-    ]);
+    const [world, sled, pilot] = await Promise.all(
+      [trackId, 'trineo-base', `piloto-${pilotId}`].map((name) => loader.loadAsync(`models/${name}.glb`)),
+    );
     world.scene.traverse((node) => {
       node.matrixAutoUpdate = false;
       node.updateMatrix();
@@ -49,10 +93,11 @@ export class RaceScene {
 
     this.sled = sled.scene;
     this.sled.rotation.order = 'YXZ';
-    this.pilot = this.sled.getObjectByName('SM_Piloto');
+    this.pilot = pilot.scene.children.find((node) => node.name.startsWith('SM_Piloto'));
+    this.sled.add(pilot.scene);
     if (teamColor) {
       this.sled.traverse((node) => {
-        if (node.material?.name === TEAM_MATERIAL) node.material.color.set(teamColor);
+        if (node.material?.name.startsWith(TEAM_MATERIAL)) node.material.color.set(teamColor);
       });
     }
     this.scene.add(this.sled);
@@ -65,6 +110,21 @@ export class RaceScene {
     this.shadow.rotation.order = 'YXZ';
     this.shadow.scale.set(0.85, 1.75, 1);
     this.scene.add(this.shadow);
+  }
+
+  /** Cielo y luz de cada circuito: vienen de themes.py con sus datos. */
+  #light({ sky, fog, hemi, sun, aurora }) {
+    const color = (hex) => new Color(`#${hex}`);
+    this.scene.background = color(sky);
+    this.scene.fog = new Fog(color(sky), ...fog);
+    this.scene.add(new HemisphereLight(color(hemi[0]), color(hemi[1]), hemi[2]));
+    const light = new DirectionalLight(color(sun[0]), sun[1]);
+    light.position.set(-60, 70, 40);
+    this.scene.add(light);
+    if (aurora) {
+      this.aurora = createAurora();
+      this.scene.add(this.aurora);
+    }
   }
 
   resetCamera() {
@@ -97,6 +157,10 @@ export class RaceScene {
     if (Math.abs(fov - this.camera.fov) > 0.05) {
       this.camera.fov = fov;
       this.camera.updateProjectionMatrix();
+    }
+    if (this.aurora) {
+      this.aurora.position.set(this.camera.position.x, 0, this.camera.position.z);
+      this.aurora.rotation.y = Math.sin(time * 0.05) * 0.12;
     }
     this.#snowfall(dt);
   }

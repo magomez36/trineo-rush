@@ -83,6 +83,7 @@ class _GamePageState extends State<GamePage> {
       await web.loadRequest(
         server.url({
           'track': widget.track.id,
+          'pilot': widget.pilot.id,
           'color': color.toRadixString(16).padLeft(6, '0'),
         }),
       );

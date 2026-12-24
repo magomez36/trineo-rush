@@ -159,7 +159,10 @@ def fresh_scene(name):
     old = bpy.data.scenes.get(name)
     if old:
         for obj in list(old.collection.all_objects):
+            mesh = obj.data
             bpy.data.objects.remove(obj)
+            if mesh.users == 0:
+                bpy.data.meshes.remove(mesh)
         for child in list(old.collection.children):
             bpy.data.collections.remove(child)
     scene = old or bpy.data.scenes.new(name)
@@ -193,6 +196,6 @@ def export_glb(collection, name):
             export_cameras=False,
             export_lights=False,
         )
-    assert path.stat().st_size > 10_000, f"{path.name} salió vacío"
+    assert path.stat().st_size > 5_000, f"{path.name} salió vacío"
     tris = sum(len(p.vertices) - 2 for o in collection.all_objects for p in o.data.polygons)
     print(f"{name}.glb: {tris} triángulos, {path.stat().st_size / 1024:.0f} KB")

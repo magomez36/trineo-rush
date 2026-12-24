@@ -1,5 +1,5 @@
 /// Pilotos y circuitos. El backend solo ve sus `id`, que no deben cambiar:
-/// identifican los tiempos ya guardados.
+/// identifican los tiempos ya guardados y nombran los archivos de assets/game/.
 class Pilot {
   const Pilot(this.id, this.name, this.color);
 
@@ -9,13 +9,10 @@ class Pilot {
 }
 
 class Track {
-  const Track(this.id, this.name, {this.playable = false});
+  const Track(this.id, this.name);
 
   final String id;
   final String name;
-
-  /// Si ya existen su modelo y sus datos en assets/game/.
-  final bool playable;
 }
 
 const pilots = [
@@ -28,7 +25,7 @@ const pilots = [
 ];
 
 const tracks = [
-  Track('aldea-nevada', 'Aldea Nevada', playable: true),
+  Track('aldea-nevada', 'Aldea Nevada'),
   Track('bosque-abetos', 'Bosque de Abetos'),
   Track('lago-helado', 'Lago Helado'),
   Track('fabrica-juguetes', 'Fábrica de Juguetes'),

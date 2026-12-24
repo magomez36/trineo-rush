@@ -53,8 +53,12 @@ void main() {
     expect((await get('/')).$1, 404);
   });
 
-  test('cada circuito jugable tiene su modelo y sus datos', () {
-    for (final track in tracks.where((t) => t.playable)) {
+  test('cada piloto y cada circuito tiene su modelo y sus datos', () {
+    for (final pilot in pilots) {
+      final model = File('assets/game/models/piloto-${pilot.id}.glb');
+      expect(model.existsSync(), isTrue, reason: pilot.id);
+    }
+    for (final track in tracks) {
       expect(File('assets/game/models/${track.id}.glb').existsSync(), isTrue);
       final data = jsonDecode(
         File('assets/game/tracks/${track.id}.json').readAsStringSync(),

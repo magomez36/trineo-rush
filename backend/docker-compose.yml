@@ -1,0 +1,38 @@
+name: trineo-rush
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: trineo
+      POSTGRES_DB: trineo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copia .env.example a .env}
+    ports:
+      # 5433 porque 5432 suele estar ocupado por un PostgreSQL local.
+      # Solo en 127.0.0.1: la base no debe verse desde la red.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: durante la inicialización, Postgres solo atiende por socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "trineo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://trineo:${POSTGRES_PASSWORD}@db:5432/trineo
+    ports:
+      # Visible en la red local para que el celular pueda conectarse.
+      # 8090 porque 8080 suele estar ocupado; se cambia con API_PORT en .env.
+      - "${API_PORT:-8090}:8080"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,8 @@
+# LF siempre: sqlx guarda un checksum de cada migración y un cambio a CRLF
+# en Windows haría que la misma migración pareciera distinta.
+* text=auto eol=lf
+*.glb binary
+*.blend binary
+*.png binary
+*.jar binary
+gradlew.bat text eol=crlf
